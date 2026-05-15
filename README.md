@@ -12,7 +12,9 @@ Install and wire up @alexpricedev/billet-cookie-consent in this repo.
 1. Read the package README first:
    node_modules/@alexpricedev/billet-cookie-consent/README.md
    (or https://github.com/alexpricedev/billet-cookie-consent#readme).
-   Follow its "Wire up in 3 steps" section verbatim.
+   Follow its "Wire up in 3 steps" section. Adapt snippets to this
+   repo's controller / template signatures where they differ — don't
+   paste blindly.
 
 2. If this repo has a CLAUDE.md or AGENTS.md, read it and respect its
    conventions (filenames, lint rules, where tests go). Those override
@@ -25,15 +27,24 @@ Install and wire up @alexpricedev/billet-cookie-consent in this repo.
 4. Add a "Manage cookies" footer button as shown in the README's
    step 2. GDPR requires users be able to withdraw consent.
 
-5. Verify with: the repo's check/test commands, plus a headless
-   browser test for banner render → reject → reload-no-banner →
-   manage-cookies-reopens-modal → /privacy returns 200.
+5. Apply the README's Theming block: map this repo's existing
+   --color-* / --font-* (or equivalent) tokens to --cc-* on
+   [data-cc-root]. Otherwise the banner will ship in the package's
+   default look instead of matching the site.
 
-6. Open a PR titled "Add GDPR cookie consent". Attach a banner
+6. Verify with the repo's check/test commands, plus the /browse skill
+   (or equivalent headless browser tool): banner renders → reject →
+   reload-no-banner → manage-cookies-reopens-modal → /privacy returns
+   200. Do not scaffold a new browser-test harness — use whatever's
+   already wired in.
+
+7. Open a PR titled "Add GDPR cookie consent". Attach a banner
    screenshot as a follow-up PR comment (gh pr create can't embed
    images).
 
-Out of scope: real analytics scripts, real privacy copy, translations.
+Out of scope: real analytics scripts, real privacy copy, translations,
+and server-side parseConsent wiring (defer until a real analytics
+script is added).
 ```
 
 ## For AI agents
