@@ -1,6 +1,6 @@
 {
   "name": "@alexpricedev/billet-cookie-consent",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Standalone, GDPR-friendly cookie consent banner. Zero dependencies, vanilla DOM, scoped CSS tokens. Designed for Billet but framework-agnostic.",
   "type": "module",
   "module": "src/index.ts",

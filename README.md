@@ -2,6 +2,40 @@
 
 GDPR-friendly cookie consent banner. Vanilla DOM, zero dependencies, scoped CSS tokens. Framework-agnostic — designed to drop into Billet but works anywhere.
 
+## Copy this to your coding agent
+
+Paste this into your agent (Claude Code, Cursor, etc.):
+
+```text
+Install and wire up @alexpricedev/billet-cookie-consent in this repo.
+
+1. Read the package README first:
+   node_modules/@alexpricedev/billet-cookie-consent/README.md
+   (or https://github.com/alexpricedev/billet-cookie-consent#readme).
+   Follow its "Wire up in 3 steps" section verbatim.
+
+2. If this repo has a CLAUDE.md or AGENTS.md, read it and respect its
+   conventions (filenames, lint rules, where tests go). Those override
+   anything generic in the package README.
+
+3. Use three categories: necessary (required), analytics, marketing.
+   Set policyUrl to "/privacy" — and add a /privacy stub page if one
+   doesn't exist, with a co-located test.
+
+4. Add a "Manage cookies" footer button as shown in the README's
+   step 2. GDPR requires users be able to withdraw consent.
+
+5. Verify with: the repo's check/test commands, plus a headless
+   browser test for banner render → reject → reload-no-banner →
+   manage-cookies-reopens-modal → /privacy returns 200.
+
+6. Open a PR titled "Add GDPR cookie consent". Attach a banner
+   screenshot as a follow-up PR comment (gh pr create can't embed
+   images).
+
+Out of scope: real analytics scripts, real privacy copy, translations.
+```
+
 ## For AI agents
 
 - **Package**: `@alexpricedev/billet-cookie-consent`
@@ -31,7 +65,7 @@ In your global stylesheet (e.g. `src/client/style.css`):
 
 ### 2. Initialize the banner on the client
 
-Create or extend a file that runs on every page (e.g. `src/client/pages/_consent.ts` for Billet, or your existing client entry):
+Create a file that runs on every page (e.g. `src/client/pages/consent.ts` for Billet, or your existing client entry):
 
 ```ts
 import { CookieConsent } from "@alexpricedev/billet-cookie-consent";
@@ -53,15 +87,28 @@ document.addEventListener("cc:consent-granted", (e) => {
   if (e.detail.category === "analytics") loadAnalytics();
 });
 
+// "Manage cookies" footer trigger. Use a data attribute on the server-
+// rendered button — never inline onclick — so this fits a server-JSX +
+// islands pattern (e.g. Billet).
+for (const el of document.querySelectorAll<HTMLElement>("[data-cc-open-prefs]")) {
+  el.addEventListener("click", () => CookieConsent.current()?.show());
+}
+
 function loadAnalytics(): void {
   // Replace with your analytics loader. Idempotent: only run once.
 }
 ```
 
-Wire that file into your client entry. In Billet, register it in `src/client/main.ts`:
+In your footer template, render the trigger button:
+
+```tsx
+<button type="button" data-cc-open-prefs>Manage cookies</button>
+```
+
+Wire the init file into your client entry. In Billet, register it in `src/client/main.ts`:
 
 ```ts
-import "./pages/_consent";
+import "./pages/consent";
 ```
 
 ### 3. (Optional) Server-side gating
@@ -137,6 +184,10 @@ Renders the banner if no valid cookie is present, otherwise stays silent. Throws
 
 **Side effects**: appends `<div data-cc-root>` to `<body>`; reads `document.cookie`.
 
+### `CookieConsent.current(): ConsentController | null`
+
+Returns the active controller (or `null` if `init` hasn't run yet). Use this from code that doesn't have a direct reference to the controller — e.g. a global "Manage cookies" click handler.
+
 ### `controller.has(category): boolean`
 
 True iff the category is currently granted. Required categories are always `true` once a record exists.
@@ -159,7 +210,7 @@ Persist a specific consent map. Required categories are forced on. Fires events.
 
 ### `controller.show()`
 
-Open the preferences modal. Use this for "Manage cookies" links in your footer.
+Open the preferences modal. Use this for "Manage cookies" links in your footer (see step 2 above for the data-attribute pattern).
 
 ### `controller.reset()`
 
@@ -219,6 +270,8 @@ If the configured category set ever drifts from the stored set (you add a new ca
 
 - **Do not** set `HttpOnly` on the consent cookie. The client must read it to know whether to load gated scripts.
 - **Do not** call `CookieConsent.init()` more than once per page — it throws. Use `controller.destroy()` first if you must.
+- **Do not** use inline `onclick=` for the "Manage cookies" button in a server-JSX codebase. Use the data-attribute + client-side listener pattern shown in step 2.
+- **Do not** import `parseConsent` "for discoverability" without using it — strict TypeScript / lint setups (`noUnusedLocals`) will reject it. Add a code comment instead, and import only when you have a real script to gate.
 - **Do not** assume `parseConsent` returning `null` means "no consent". It means "no decision yet" — treat it the same as all-off but consider whether to re-prompt.
 - **The package never sets analytics cookies for you.** It only stores the user's choice. You are responsible for conditionally loading your own analytics/marketing scripts.
 - **Required categories are forced on** at write time. If a user toggles `necessary` off in dev tools, the next save re-enables it.
