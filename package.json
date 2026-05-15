@@ -1,0 +1,63 @@
+{
+  "name": "@alexpricedev/billet-cookie-consent",
+  "version": "0.1.0",
+  "description": "Standalone, GDPR-friendly cookie consent banner. Zero dependencies, vanilla DOM, scoped CSS tokens. Designed for Billet but framework-agnostic.",
+  "type": "module",
+  "module": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./server": {
+      "types": "./src/server.ts",
+      "import": "./src/server.ts",
+      "default": "./src/server.ts"
+    },
+    "./styles.css": "./src/styles.css"
+  },
+  "files": [
+    "src",
+    "!src/**/*.test.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "check": "tsc --noEmit && bun test"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "bun": ">=1.0.0"
+  },
+  "license": "MIT",
+  "author": "Alex Price",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alexpricedev/billet-cookie-consent.git"
+  },
+  "bugs": {
+    "url": "https://github.com/alexpricedev/billet-cookie-consent/issues"
+  },
+  "homepage": "https://github.com/alexpricedev/billet-cookie-consent#readme",
+  "keywords": [
+    "cookie",
+    "consent",
+    "gdpr",
+    "banner",
+    "privacy",
+    "billet",
+    "bun"
+  ],
+  "devDependencies": {
+    "@happy-dom/global-registrator": "^20.9.0",
+    "@types/bun": "latest",
+    "happy-dom": "^15.0.0",
+    "typescript": "^5.4.0"
+  }
+}

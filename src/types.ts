@@ -1,0 +1,73 @@
+export type CategoryId = string;
+
+export interface Category {
+  id: CategoryId;
+  label: string;
+  description?: string;
+  required?: boolean;
+}
+
+export type ConsentMap = Record<CategoryId, boolean>;
+
+export interface ConsentRecord {
+  v: 1;
+  ts: number;
+  cats: ConsentMap;
+}
+
+export type Position =
+  | "bottom"
+  | "top"
+  | "bottom-left"
+  | "bottom-right";
+
+export type SameSite = "Strict" | "Lax" | "None";
+
+export interface Texts {
+  bannerTitle: string;
+  bannerBody: string;
+  acceptAll: string;
+  rejectAll: string;
+  preferences: string;
+  savePreferences: string;
+  closeLabel: string;
+  policyLinkLabel: string;
+  preferencesTitle: string;
+}
+
+export interface CookieConsentConfig {
+  categories: Category[];
+  cookieName?: string;
+  cookieDomain?: string;
+  cookieMaxAgeDays?: number;
+  cookieSameSite?: SameSite;
+  cookieSecure?: boolean;
+  cookiePath?: string;
+  position?: Position;
+  policyUrl?: string;
+  texts?: Partial<Texts>;
+  onChange?: (state: ConsentMap, record: ConsentRecord) => void;
+  /**
+   * When true, render and persist immediately on init().
+   * When false, init() returns the controller but does not touch the DOM
+   * until show() is called. Default: true.
+   */
+  autoShow?: boolean;
+}
+
+export interface ConsentChangedDetail {
+  state: ConsentMap;
+  record: ConsentRecord;
+}
+
+export interface CategoryChangedDetail {
+  category: CategoryId;
+}
+
+declare global {
+  interface DocumentEventMap {
+    "cc:consent-changed": CustomEvent<ConsentChangedDetail>;
+    "cc:consent-granted": CustomEvent<CategoryChangedDetail>;
+    "cc:consent-revoked": CustomEvent<CategoryChangedDetail>;
+  }
+}
