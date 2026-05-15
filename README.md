@@ -38,9 +38,18 @@ Install and wire up @alexpricedev/billet-cookie-consent in this repo.
    200. Do not scaffold a new browser-test harness — use whatever's
    already wired in.
 
-7. Open a PR titled "Add GDPR cookie consent". Attach a banner
-   screenshot as a follow-up PR comment (gh pr create can't embed
-   images).
+7. Open a PR.
+   - Title: "Add GDPR cookie consent" — but check `git log` first
+     and adapt to the repo's commit convention if it uses one
+     (e.g. conventional commits → `feat(consent): add GDPR cookie
+     consent`). Commit conventions usually live in history, not in
+     CLAUDE.md.
+   - Body: short summary of what was wired + the verification
+     steps you performed.
+   - Screenshot: `gh pr create --body` can't embed local images.
+     Capture the banner with the browser tool and attach it as a
+     follow-up PR comment (`gh pr comment <n> --body-file …`) or
+     via the GitHub web UI.
 
 Out of scope: real analytics scripts, real privacy copy, translations,
 and server-side parseConsent wiring (defer until a real analytics
