@@ -177,6 +177,22 @@ When wiring this up, you'll need to pick values. Sensible defaults are listed; c
 | `texts` | English defaults | You need a different language or wording |
 | `autoShow` | `true` | You want to gate rendering on additional logic before showing the banner |
 
+### Category fields
+
+Each entry in `categories` accepts:
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | `string` _(required)_ | Stable identifier used in the cookie and in `has(id)`. Must be unique. |
+| `label` | `string` _(required)_ | Shown in the preferences modal. |
+| `description` | `string` | Optional helper text under the label. |
+| `required` | `boolean` | Forces the category **on** and **disables** its toggle. Use for strictly-necessary cookies. |
+| `default` | `boolean` | Pre-ticks the category on first visit while leaving the toggle **editable**. Counts as granted if the user saves without touching it. |
+
+**`default` vs `required`.** `required` is non-negotiable — always on, toggle disabled. `default` is a starting position the user can change — pre-ticked but editable, and "Reject all" turns it off. `required` wins: a category with both is always on. `default` only affects the first visit (and `reset()`); a returning user's saved choice is never overridden.
+
+> **Compliance caveat.** Under the GDPR/ePrivacy Directive, consent for non-essential cookies must be a deliberate opt-in. Pre-ticked boxes do **not** constitute valid consent (CJEU, *Planet49*, C-673/17). Only use `default: true` where you have a lawful basis and have considered the regulatory risk; in most cases consumers should opt in deliberately.
+
 ## Theming
 
 All design tokens are CSS custom properties scoped to `[data-cc-root]`. To theme, override them on the same selector (or any ancestor):

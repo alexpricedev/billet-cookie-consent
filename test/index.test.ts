@@ -126,6 +126,48 @@ describe("controller actions", () => {
   });
 });
 
+describe("default flag", () => {
+  const withDefault: Category[] = [
+    { id: "necessary", label: "Necessary", required: true },
+    { id: "analytics", label: "Analytics", default: true },
+    { id: "marketing", label: "Marketing" },
+  ];
+
+  it("grants a default category on fresh init before any interaction", () => {
+    const c = CookieConsent.init({ categories: withDefault });
+    expect(c.has("analytics")).toBe(true);
+    expect(c.has("marketing")).toBe(false);
+  });
+
+  it("renders the default toggle pre-ticked but editable", () => {
+    const c = CookieConsent.init({ categories: withDefault });
+    c.show();
+    const input = document.querySelector<HTMLInputElement>(
+      'input[data-cc-cat="analytics"]',
+    );
+    expect(input?.checked).toBe(true);
+    expect(input?.disabled).toBe(false);
+  });
+
+  it("rejectAll overrides a default category", () => {
+    const c = CookieConsent.init({ categories: withDefault });
+    c.rejectAll();
+    expect(c.has("analytics")).toBe(false);
+  });
+
+  it("never overrides a returning user's saved choice", () => {
+    document.cookie = `cc_consent=${encodeURIComponent(
+      JSON.stringify({
+        v: 1,
+        ts: Date.now(),
+        cats: { necessary: true, analytics: false, marketing: false },
+      }),
+    )}; Path=/`;
+    const c = CookieConsent.init({ categories: withDefault });
+    expect(c.has("analytics")).toBe(false);
+  });
+});
+
 describe("banner interactions", () => {
   it("clicking Accept all dismisses banner", () => {
     CookieConsent.init({ categories: cats });

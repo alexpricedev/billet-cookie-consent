@@ -84,8 +84,57 @@ describe("defaultState / allAccepted / allRejected", () => {
     });
   });
 
-  it("allRejected matches defaultState (required still on)", () => {
-    expect(allRejected(cats)).toEqual(defaultState(cats));
+  it("allRejected keeps only required categories on", () => {
+    expect(allRejected(cats)).toEqual({
+      necessary: true,
+      analytics: false,
+      marketing: false,
+    });
+  });
+});
+
+describe("default flag", () => {
+  const withDefault: Category[] = [
+    { id: "necessary", label: "Necessary", required: true },
+    { id: "analytics", label: "Analytics", default: true },
+    { id: "marketing", label: "Marketing" },
+  ];
+
+  it("defaultState pre-ticks a non-required default category", () => {
+    expect(defaultState(withDefault)).toEqual({
+      necessary: true,
+      analytics: true,
+      marketing: false,
+    });
+  });
+
+  it("defaultState leaves a non-required category without default off", () => {
+    expect(defaultState(withDefault).marketing).toBe(false);
+  });
+
+  it("defaultState: required wins even without default", () => {
+    expect(defaultState(withDefault).necessary).toBe(true);
+  });
+
+  it("defaultState: required wins over default: false", () => {
+    const cats2: Category[] = [{ id: "x", label: "X", required: true, default: false }];
+    expect(defaultState(cats2).x).toBe(true);
+  });
+
+  it("allRejected ignores default (regression guard)", () => {
+    expect(allRejected(withDefault).analytics).toBe(false);
+  });
+
+  it("allRejected still keeps required categories on", () => {
+    expect(allRejected(withDefault).necessary).toBe(true);
+  });
+
+  it("allAccepted is unaffected by default", () => {
+    expect(allAccepted(withDefault)).toEqual({
+      necessary: true,
+      analytics: true,
+      marketing: true,
+    });
   });
 });
 

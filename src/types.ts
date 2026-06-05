@@ -5,6 +5,8 @@ export interface Category {
   label: string;
   description?: string;
   required?: boolean;
+  /** Pre-tick on first visit; still editable. Ignored once a choice is saved, and ignored by "Reject all". `required` wins over `default`. */
+  default?: boolean;
 }
 
 export type ConsentMap = Record<CategoryId, boolean>;
