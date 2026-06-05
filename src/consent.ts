@@ -44,7 +44,7 @@ export function normalizeConfig(config: CookieConsentConfig): NormalizedConfig {
 
 export function defaultState(categories: Category[]): ConsentMap {
   const out: ConsentMap = {};
-  for (const c of categories) out[c.id] = c.required === true;
+  for (const c of categories) out[c.id] = c.required === true || c.default === true;
   return out;
 }
 
@@ -55,7 +55,12 @@ export function allAccepted(categories: Category[]): ConsentMap {
 }
 
 export function allRejected(categories: Category[]): ConsentMap {
-  return defaultState(categories);
+  // Reject everything that isn't `required`. Deliberately ignores `default`
+  // (a pre-ticked category must still be rejectable), so this must NOT
+  // delegate to defaultState().
+  const out: ConsentMap = {};
+  for (const c of categories) out[c.id] = c.required === true;
+  return out;
 }
 
 export function readStoredRecord(
