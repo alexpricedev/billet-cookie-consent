@@ -10,6 +10,7 @@ import {
   persistRecord,
   readStoredRecord,
 } from "./consent";
+import { googleConsentSignals, gtagFor } from "./google-consent-mode";
 import type {
   CategoryId,
   ConsentMap,
@@ -18,6 +19,12 @@ import type {
   Texts,
 } from "./types";
 
+export type {
+  GoogleConsentModeConfig,
+  GoogleConsentType,
+  GoogleConsentValue,
+} from "./google-consent-mode";
+export { googleConsentSignals } from "./google-consent-mode";
 export type {
   Category,
   CategoryId,
@@ -60,6 +67,23 @@ function makeController(config: CookieConsentConfig): ConsentController {
     needsPrompt = true;
   }
 
+  const gcm = config.googleConsentMode;
+  const gtag = gtagFor(gcm?.dataLayerName ?? "dataLayer");
+  function tellGoogle(mode: "default" | "update", next: ConsentMap): void {
+    if (!gcm) return;
+    const signals: Record<string, unknown> = googleConsentSignals(gcm.types, next);
+    if (mode === "default" && gcm.waitForUpdate !== undefined) {
+      signals.wait_for_update = gcm.waitForUpdate;
+    }
+    gtag("consent", mode, signals);
+  }
+  // Defaults first, before any tag can load: everything denied but what is
+  // required. A saved choice follows straight away. A first visit's
+  // pre-ticked (`default`) categories are not consent until saved, so they
+  // send nothing.
+  tellGoogle("default", allRejected(cfg.categories));
+  if (storedRecord) tellGoogle("update", state);
+
   const banner = new Banner({
     categories: cfg.categories,
     texts,
@@ -85,6 +109,8 @@ function makeController(config: CookieConsentConfig): ConsentController {
     const record = persistRecord(cfg, next);
     state = { ...record.cats };
     storedRecord = record;
+    // Before the events, so a listener that loads a tag finds consent set.
+    tellGoogle("update", state);
     const { granted, revoked } = diff(prev, state);
     for (const c of granted) emit("cc:consent-granted", { category: c });
     for (const c of revoked) emit("cc:consent-revoked", { category: c });
@@ -111,6 +137,7 @@ function makeController(config: CookieConsentConfig): ConsentController {
     show: () => banner.showPreferences(state),
     reset: () => {
       clearStoredRecord(cfg);
+      tellGoogle("update", allRejected(cfg.categories));
       state = defaultState(cfg.categories);
       storedRecord = null;
       banner.showBanner();

@@ -29,6 +29,13 @@ export function normalizeConfig(config: CookieConsentConfig): NormalizedConfig {
     if (ids.has(c.id)) throw new Error(`CookieConsent: duplicate category id "${c.id}"`);
     ids.add(c.id);
   }
+  for (const [type, id] of Object.entries(config.googleConsentMode?.types ?? {})) {
+    if (id && !ids.has(id)) {
+      throw new Error(
+        `CookieConsent: googleConsentMode maps "${type}" to unknown category "${id}"`,
+      );
+    }
+  }
   const secureDefault =
     typeof location !== "undefined" ? location.protocol === "https:" : false;
   return {
