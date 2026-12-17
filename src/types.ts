@@ -1,3 +1,5 @@
+import type { GoogleConsentModeConfig } from "./google-consent-mode";
+
 export type CategoryId = string;
 
 export interface Category {
@@ -55,6 +57,14 @@ export interface CookieConsentConfig {
    * until show() is called. Default: true.
    */
   autoShow?: boolean;
+  /**
+   * Tell Google's tags (gtag.js, Google Tag Manager) what was granted, in
+   * Consent Mode v2. On init the mapped types are pushed as `denied` defaults
+   * (granted only for `required` categories), followed by an update when a
+   * saved choice exists; every save pushes an update before any event fires.
+   * Loading the tags themselves stays yours.
+   */
+  googleConsentMode?: GoogleConsentModeConfig;
 }
 
 export interface ConsentChangedDetail {

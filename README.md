@@ -131,6 +131,31 @@ Wire the init file into your client entry. In Billet, register it in `src/client
 import "./pages/consent";
 ```
 
+### 2b. (Optional) Google Consent Mode
+
+If the site runs Google tags (gtag.js for GA4 or Google Ads, or Google Tag Manager), map Google's consent types to your categories and the banner keeps Google told:
+
+```ts
+CookieConsent.init({
+  categories,
+  googleConsentMode: {
+    types: {
+      analytics_storage: "analytics",
+      ad_storage: "marketing",
+      ad_user_data: "marketing",
+      ad_personalization: "marketing",
+    },
+    // waitForUpdate: 500,       // ms Google waits for an update before using the defaults
+    // dataLayerName: "dataLayer",
+  },
+});
+```
+
+- `init()` pushes `consent default` with every mapped type **denied** (granted only for a `required` category), then `consent update` with the saved choice, if there is one. Call `init()` before any Google tag loads.
+- Every save pushes `consent update` **before** the `cc:consent-*` events and `onChange` run, so a listener that loads a tag on `cc:consent-granted` finds consent already set.
+- A type you leave out of `types` is never sent. A category pre-ticked with `default` sends nothing until the visitor saves.
+- It only signals consent. Loading the tags is still yours: load them only once the category is granted (basic consent mode), or load them up front and let Google model the denied traffic (advanced consent mode).
+
 ### 3. (Optional) Server-side gating
 
 To avoid sending analytics `<script>` tags to users who haven't opted in, read the cookie in your request handler and pass the consent state to your template.
@@ -176,6 +201,7 @@ When wiring this up, you'll need to pick values. Sensible defaults are listed; c
 | `categories` | _required, no default_ | Always supply. Minimum: `[{ id: "necessary", label: "Necessary", required: true }]` |
 | `texts` | English defaults | You need a different language or wording |
 | `autoShow` | `true` | You want to gate rendering on additional logic before showing the banner |
+| `googleConsentMode` | _off_ | The site runs Google tags (GA4, Google Ads, Tag Manager). See step 2b |
 
 ### Category fields
 
@@ -272,6 +298,10 @@ Pure function. Returns `null` on missing/malformed/wrong-version cookie.
 
 Convenience boolean check: `hasConsent(req.headers.get("cookie"), "analytics")`.
 
+### `googleConsentSignals(types, state)`
+
+The mapping `googleConsentMode` uses, as a pure function: each type in `types` as `"granted"` or `"denied"` from its category in `state`. Useful when you push consent yourself.
+
 ## Events
 
 Dispatched on `document` as `CustomEvent`:
@@ -309,6 +339,7 @@ If the configured category set ever drifts from the stored set (you add a new ca
 - **Do not** use inline `onclick=` for the "Manage cookies" button in a server-JSX codebase. Use the data-attribute + client-side listener pattern shown in step 2.
 - **Do not** import `parseConsent` "for discoverability" without using it — strict TypeScript / lint setups (`noUnusedLocals`) will reject it. Add a code comment instead, and import only when you have a real script to gate.
 - **Do not** assume `parseConsent` returning `null` means "no consent". It means "no decision yet" — treat it the same as all-off but consider whether to re-prompt.
+- **Do not** push Google's consent commands as arrays (`dataLayer.push(["consent", …])`). gtag.js reads only `Arguments` objects and ignores arrays without an error. Use `googleConsentMode`, which pushes them correctly.
 - **The package never sets analytics cookies for you.** It only stores the user's choice. You are responsible for conditionally loading your own analytics/marketing scripts.
 - **Required categories are forced on** at write time. If a user toggles `necessary` off in dev tools, the next save re-enables it.
 
