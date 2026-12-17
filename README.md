@@ -368,6 +368,17 @@ bun test            # 60+ tests, ~99% line coverage
 bun run typecheck   # tsc --noEmit, strict mode
 ```
 
+## Releasing
+
+1. In a PR, bump `version` in `package.json` and add the CHANGELOG entry.
+2. After it merges, tag main with that version and push the tag:
+
+   ```bash
+   git tag v0.3.0 origin/main && git push origin v0.3.0
+   ```
+
+`.github/workflows/publish.yml` runs the checks, refuses a tag that doesn't match `package.json`, publishes to npm through trusted publishing (no token, no one-time password) and creates the GitHub release.
+
 ## License
 
 MIT © Alex Price
